@@ -1,0 +1,229 @@
+<!-- Enhanced individual post display page with modern UI -->
+<%- include('../partials/head') %>
+<body>
+    <%- include('../partials/navbar') %>
+    
+    <main style="padding-top: 100px; min-height: 100vh; background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);">
+        <div class="container">
+            <%- include('../partials/flash') %>
+            
+            <!-- Back Navigation -->
+            <div class="mb-4">
+                <a href="/posts" class="btn-back" style="display: inline-flex; align-items: center; gap: 0.5rem; color: rgba(248, 250, 252, 0.8); text-decoration: none; font-weight: 500; transition: all 0.3s ease; padding: 0.5rem 0;"
+                   onmouseover="this.style.color='#667eea'; this.style.transform='translateX(-5px)'"
+                   onmouseout="this.style.color='rgba(248, 250, 252, 0.8)'; this.style.transform='translateX(0)'">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Back to Stories</span>
+                </a>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <!-- Main Article Container -->
+                    <article style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; backdrop-filter: blur(20px); overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);">
+                        
+                        <!-- Cover Image (if exists) -->
+                        <% if (post.coverImage) { %>
+                            <div style="position: relative; height: 400px; overflow: hidden;">
+                                <img src="/uploads/<%= post.coverImage %>" alt="<%= post.title %>" 
+                                     style="width: 100%; height: 100%; object-fit: cover;">
+                                <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.8)); height: 150px;"></div>
+                            </div>
+                        <% } %>
+                        
+                        <!-- Article Header -->
+                        <header style="padding: 2.5rem;">
+                            <!-- Post Title -->
+                            <h1 style="font-size: 2.5rem; font-weight: 800; line-height: 1.2; margin-bottom: 2rem; color: #f8fafc; <% if (post.coverImage) { %>margin-top: -4rem; position: relative; z-index: 2;<% } %>"><%= post.title %>
+                            </h1>
+                            
+                            <!-- Author & Meta Information -->
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+                                <div style="display: flex; align-items: center; gap: 1rem;">
+                                    <!-- Author Avatar -->
+                                    <div style="width: 60px; height: 60px;">
+                                        <% if (post.author && post.author.profileImage) { %>
+                                            <img src="/uploads/<%= post.author.profileImage %>" alt="<%= post.author.name %>" 
+                                                 style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.2);">
+                                        <% } else { %>
+                                            <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.5rem;">
+                                                <%= (post.author && post.author.name) ? post.author.name.charAt(0).toUpperCase() : 'A' %>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                    
+                                    <!-- Author Details -->
+                                    <div>
+                                        <div style="font-weight: 600; color: #f8fafc; font-size: 1.1rem; margin-bottom: 0.25rem;">
+                                            <%= (post.author && post.author.name) ? post.author.name : 'Anonymous Author' %>
+                                        </div>
+                                        <div style="color: rgba(248, 250, 252, 0.6); font-size: 0.9rem; display: flex; align-items: center; gap: 1rem;">
+                                            <span>
+                                                <i class="bi bi-calendar3 me-1"></i>
+                                                <%= new Date(post.createdAt).toLocaleDateString('en-US', { 
+                                                    year: 'numeric', 
+                                                    month: 'long', 
+                                                    day: 'numeric' 
+                                                }) %>
+                                            </span>
+                                            <span>
+                                                <i class="bi bi-clock me-1"></i>
+                                                <%= Math.ceil(post.content.split(' ').length / 200) %> min read
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Action Menu for Owner/Admin -->
+                                <% if (isAuthenticated && user && post.author && (user._id.toString() === post.author._id.toString() || user.isAdmin)) { %>
+                                    <div class="dropdown">
+                                        <button style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #f8fafc; padding: 0.75rem; border-radius: 12px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;" 
+                                                data-bs-toggle="dropdown"
+                                                onmouseover="this.style.background='rgba(255, 255, 255, 0.15)'"
+                                                onmouseout="this.style.background='rgba(255, 255, 255, 0.1)'">
+                                            <i class="bi bi-three-dots-vertical"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end" style="background: rgba(15, 15, 35, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 0.5rem;">
+                                            <li>
+                                                <a class="dropdown-item" href="/posts/edit/<%= post.slug %>" 
+                                                   style="color: #f8fafc; padding: 0.75rem 1rem; border-radius: 8px; transition: all 0.3s ease;"
+                                                   onmouseover="this.style.background='rgba(255, 255, 255, 0.1)'"
+                                                   onmouseout="this.style.background='transparent'">
+                                                    <i class="bi bi-pencil me-2"></i>Edit Story
+                                                </a>
+                                            </li>
+                                            <li><hr style="border-color: rgba(255, 255, 255, 0.1); margin: 0.5rem 0;"></li>
+                                            <li>
+                                                <form action="/posts/<%= post.slug %>?_method=DELETE" method="POST" class="m-0">
+                                                    <button type="submit" class="dropdown-item text-danger" 
+                                                            style="background: none; border: none; width: 100%; text-align: left; padding: 0.75rem 1rem; border-radius: 8px; transition: all 0.3s ease;"
+                                                            onclick="return confirm('Are you sure you want to delete this story?')"
+                                                            onmouseover="this.style.background='rgba(239, 68, 68, 0.1)'"
+                                                            onmouseout="this.style.background='transparent'">
+                                                        <i class="bi bi-trash me-2"></i>Delete Story
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </header>
+                        
+                        <!-- Article Content -->
+                        <div style="padding: 0 2.5rem 2.5rem;">
+                            <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px; padding: 2rem;">
+                                <div style="color: #f8fafc; font-size: 1.1rem; line-height: 1.8; font-family: 'Inter', sans-serif;">
+                                    <% 
+                                    // Fixed content rendering - proper paragraph handling
+                                    const paragraphs = post.content.split('\n').filter(p => p.trim());
+                                    paragraphs.forEach(paragraph => { %>
+                                        <p style="margin-bottom: 1.5rem; text-align: justify;"><%= paragraph.trim() %></p>
+                                    <% }); %>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Article Footer -->
+                        <footer style="padding: 0 2.5rem 2.5rem;">
+                            <hr style="border-color: rgba(255, 255, 255, 0.1); margin-bottom: 2rem;">
+                            
+                            <!-- Story Stats -->
+                            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+                                <div style="display: flex; align-items: center; gap: 2rem; color: rgba(248, 250, 252, 0.6); font-size: 0.9rem;">
+                                    <span style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <i class="bi bi-eye"></i>
+                                        <span>Story View</span>
+                                    </span>
+                                    <span style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <i class="bi bi-calendar-check"></i>
+                                        <span>Published <%= new Date(post.createdAt).toLocaleDateString() %></span>
+                                    </span>
+                                    <% if (post.updatedAt > post.createdAt) { %>
+                                        <span style="display: flex; align-items: center; gap: 0.5rem;">
+                                            <i class="bi bi-pencil-square"></i>
+                                            <span>Updated <%= new Date(post.updatedAt).toLocaleDateString() %></span>
+                                        </span>
+                                    <% } %>
+                                </div>
+                            </div>
+                            
+                            // !-- Action Buttons -->
+                            <div style="display: flex; align-items: center; gap: 1rem; justify-content: center;">
+                                <a href="/posts" style="background: rgba(255, 255, 255, 0.1); color: #f8fafc; padding: 0.75rem 2rem; border-radius: 12px; text-decoration: none; font-weight: 600; transition: all 0.3s ease; display: flex; align-items: center; gap: 0.5rem; border: 1px solid rgba(255, 255, 255, 0.2);"
+                                   onmouseover="this.style.background='rgba(255, 255, 255, 0.15)'; this.style.transform='translateY(-2px)'"
+                                   onmouseout="this.style.background='rgba(255, 255, 255, 0.1)'; this.style.transform='translateY(0)'">
+                                    <i class="bi bi-grid-3x3-gap"></i>
+                                    <span>Explore More Stories</span>
+                                </a>
+                                
+                                <% if (isAuthenticated) { %>
+                                    <a href="/posts/new" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.75rem 2rem; border-radius: 12px; text-decoration: none; font-weight: 600; transition: all 0.3s ease; display: flex; align-items: center; gap: 0.5rem; border: none;"
+                                       onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 25px rgba(102, 126, 234, 0.4)'"
+                                       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                                        <i class="bi bi-plus-circle"></i>
+                                        <span>Write Your Story</span>
+                                    </a>
+                                <% } %>
+                            </div>
+                        </footer>
+                    </article>
+                    
+                    // !-- Related/Suggested Actions -->
+                    <div style="margin-top: 2rem; text-align: center;">
+                        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 2rem;">
+                            <h3 style="color: #f8fafc; margin-bottom: 1rem; font-weight: 600;">Enjoyed this story?</h3>
+                            <p style="color: rgba(248, 250, 252, 0.7); margin-bottom: 1.5rem;">
+                                Discover more amazing stories from our creative community
+                            </p>
+                            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                                <a href="/posts" style="background: rgba(255, 255, 255, 0.1); color: #f8fafc; padding: 0.6rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 500; transition: all 0.3s ease;"
+                                   onmouseover="this.style.background='rgba(255, 255, 255, 0.15)'"
+                                   onmouseout="this.style.background='rgba(255, 255, 255, 0.1)'">
+                                    Browse All Stories
+                                </a>
+                                
+                                <% if (!isAuthenticated) { %>
+                                    <a href="/auth/register" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.6rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 500; transition: all 0.3s ease;"
+                                       onmouseover="this.style.transform='translateY(-1px)'"
+                                       onmouseout="this.style.transform='translateY(0)'">
+                                        Join Our Community
+                                    </a>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <%- include('../partials/footer') %>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/main.js"></script>
+    
+    <script>
+        // Smooth scroll for back navigation
+        document.querySelector('.btn-back')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.history.back();
+        });
+        
+        // Enhanced reading experience
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add reading progress indicator
+            const article = document.querySelector('article');
+            if (article) {
+                window.addEventListener('scroll', function() {
+                    const scrolled = window.pageYOffset;
+                    const articleHeight = article.offsetHeight;
+                    const windowHeight = window.innerHeight;
+                    const progress = Math.min(scrolled / (articleHeight - windowHeight), 1);
+                    // You can add a progress bar here if desired
+                });
+            }
+        });
+    </script>
+</body>
+</html>

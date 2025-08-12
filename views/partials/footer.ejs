@@ -1,0 +1,54 @@
+<!-- Footer partial with site information and links -->
+<footer class="footer mt-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-6">
+        <h5 class="text-gradient">BlogApp</h5>
+        <p class="text-muted">
+          Share your thoughts and stories with the world. Create beautiful blog
+          posts with rich content and images.
+        </p>
+      </div>
+      <div class="col-md-3">
+        <h6>Quick Links</h6>
+        <ul class="list-unstyled">
+          <li><a href="/" class="text-muted text-decoration-none">Home</a></li>
+          <li>
+            <a href="/posts" class="text-muted text-decoration-none">Posts</a>
+          </li>
+          <% if (!isAuthenticated) { %>
+          <li>
+            <a href="/auth/login" class="text-muted text-decoration-none"
+              >Login</a
+            >
+          </li>
+          <li>
+            <a href="/auth/register" class="text-muted text-decoration-none"
+              >Register</a
+            >
+          </li>
+          <% } %>
+        </ul>
+      </div>
+      <div class="col-md-3">
+        <h6>Connect</h6>
+        <div class="d-flex gap-3">
+          <a href="#" class="text-muted"><i class="bi bi-github fs-5"></i></a>
+          <a href="#" class="text-muted"><i class="bi bi-twitter fs-5"></i></a>
+          <a href="#" class="text-muted"><i class="bi bi-linkedin fs-5"></i></a>
+        </div>
+      </div>
+    </div>
+    <hr class="my-4" />
+    <div class="row">
+      <div class="col-md-6">
+        <p class="text-muted mb-0">
+          &copy; <%= new Date().getFullYear() %> BlogApp. All rights reserved.
+        </p>
+      </div>
+      <div class="col-md-6 text-md-end">
+        <p class="text-muted mb-0">Built with Node.js & Bootstrap</p>
+      </div>
+    </div>
+  </div>
+</footer>

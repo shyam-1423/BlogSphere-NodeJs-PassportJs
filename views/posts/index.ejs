@@ -1,0 +1,229 @@
+<!-- Working enhanced posts index -->
+<%- include('../partials/head') %>
+<body>
+    <%- include('../partials/navbar') %>
+    
+    <main style="padding-top: 100px; min-height: 100vh; background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);">
+        <div class="container">
+            <%- include('../partials/flash') %>
+            
+            <!-- Hero Section -->
+            <div class="text-center mb-5">
+                <h1 style="font-size: 3rem; font-weight: 800; margin-bottom: 1rem;">
+                    <span style="color: #f8fafc;">Discover Amazing</span>
+                    <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Stories</span>
+                </h1>
+                <p style="color: rgba(248, 250, 252, 0.8); font-size: 1.1rem; margin-bottom: 2rem;">Explore creativity and inspiration from our writing community</p>
+                <% if (isAuthenticated) { %>
+                    <a href="/posts/new" class="btn btn-primary btn-lg" style="padding: 1rem 2rem; border-radius: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
+                        <i class="bi bi-plus-circle me-2"></i>Share Your Story
+                    </a>
+                <% } else { %>
+                    <a href="/auth/register" class="btn btn-primary btn-lg" style="padding: 1rem 2rem; border-radius: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
+                        <i class="bi bi-person-plus me-2"></i>Join Community
+                    </a>
+                <% } %>
+            </div>
+            
+            <!-- Search Section -->
+            <div class="row mb-4">
+                <div class="col-md-8 mx-auto">
+                    <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 1rem; backdrop-filter: blur(10px);">
+                        <form action="/posts" method="GET" class="d-flex">
+                            <div class="input-group">
+                                <span class="input-group-text" style="background: none; border: none; color: rgba(248, 250, 252, 0.5);">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="search" class="form-control" 
+                                       style="background: none; border: none; color: #f8fafc;" 
+                                       name="search" placeholder="Search for stories, topics, or authors..." 
+                                       value="<%= search || '' %>">
+                                <button type="submit" class="btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; border-radius: 0 12px 12px 0;">
+                                    Search
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Posts Content -->
+            <% if (!posts) { %>
+                <div class="text-center py-5">
+                    <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 12px; padding: 2rem;">
+                        <i class="bi bi-exclamation-triangle display-1 text-danger"></i>
+                        <h3 class="mt-3" style="color: #f8fafc;">Something went wrong</h3>
+                        <p style="color: rgba(248, 250, 252, 0.7);">Unable to load posts. Please try refreshing the page.</p>
+                        <button onclick="window.location.reload()" class="btn btn-primary">
+                            <i class="bi bi-arrow-clockwise me-2"></i>Refresh Page
+                        </button>
+                    </div>
+                </div>
+            <% } else if (posts.length === 0) { %>
+                <div class="text-center py-5">
+                    <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 3rem;">
+                        <i class="bi bi-journal-plus display-1" style="color: rgba(248, 250, 252, 0.3);"></i>
+                        <h3 class="mt-3" style="color: #f8fafc;">
+                            <% if (search) { %>No Stories Found<% } else { %>No Stories Yet<% } %>
+                        </h3>
+                        <p style="color: rgba(248, 250, 252, 0.7); font-size: 1.1rem;">
+                            <% if (search) { %>
+                                No stories match your search "<strong><%= search %></strong>".
+                            <% } else { %>
+                                Be the first to share your amazing story with the community!
+                            <% } %>
+                        </p>
+                        <div class="mt-3">
+                            <% if (search) { %>
+                                <a href="/posts" class="btn btn-outline-light me-3">View All Stories</a>
+                            <% } %>
+                            <% if (isAuthenticated) { %>
+                                <a href="/posts/new" class="btn btn-primary">Write First Story</a>
+                            <% } else { %>
+                                <a href="/auth/register" class="btn btn-primary">Join to Write</a>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            <% } else { %>
+                <!-- Posts Grid -->
+                <div class="row">
+                    <% posts.forEach((post, index) => { %>
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; backdrop-filter: blur(10px); transition: all 0.3s ease;" 
+                                 onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 20px 40px rgba(0, 0, 0, 0.3)'"
+                                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                                
+                                <!-- Post Image -->
+                                <% if (post.coverImage) { %>
+                                    <div style="position: relative; height: 220px; overflow: hidden;">
+                                        <img src="/uploads/<%= post.coverImage %>" class="card-img-top" 
+                                             style="height: 100%; object-fit: cover; transition: transform 0.3s ease;" alt="<%= post.title %>">
+                                        
+                                        <!-- Quick Actions for Owner -->
+                                        <% if (isAuthenticated && user && post.author && (user._id.toString() === post.author._id.toString() || user.isAdmin)) { %>
+                                            <div style="position: absolute; top: 1rem; right: 1rem;">
+                                                <div class="dropdown">
+                                                    <button class="btn btn-sm" style="background: rgba(0, 0, 0, 0.7); color: white; border: none; border-radius: 50%; width: 40px; height: 40px;" data-bs-toggle="dropdown">
+                                                        <i class="bi bi-three-dots"></i>
+                                                    </button>
+                                                    <ul class="dropdown-menu dropdown-menu-end">
+                                                        <li><a class="dropdown-item" href="/posts/edit/<%= post.slug %>"><i class="bi bi-pencil me-2"></i>Edit</a></li>
+                                                        <li><hr class="dropdown-divider"></li>
+                                                        <li>
+                                                            <form action="/posts/<%= post.slug %>?_method=DELETE" method="POST" class="m-0">
+                                                                <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Delete this story?')">
+                                                                    <i class="bi bi-trash me-2"></i>Delete
+                                                                </button>
+                                                            </form>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                <% } else { %>
+                                    <div style="height: 220px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">
+                                        <i class="bi bi-journal-richtext" style="font-size: 3rem; color: white; opacity: 0.8;"></i>
+                                    </div>
+                                <% } %>
+                                
+                                <div class="card-body d-flex flex-column" style="padding: 1.5rem;">
+                                    <!-- Author Info -->
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div style="width: 44px; height: 44px; margin-right: 0.75rem;">
+                                            <% if (post.author && post.author.profileImage) { %>
+                                                <img src="/uploads/<%= post.author.profileImage %>" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.1);" alt="<%= post.author.name %>">
+                                            <% } else { %>
+                                                <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">
+                                                    <%= (post.author && post.author.name) ? post.author.name.charAt(0).toUpperCase() : 'A' %>
+                                                </div>
+                                            <% } %>
+                                        </div>
+                                        <div>
+                                            <div style="font-weight: 600; color: #f8fafc; font-size: 0.95rem;">
+                                                <%= (post.author && post.author.name) ? post.author.name : 'Anonymous' %>
+                                            </div>
+                                            <div style="font-size: 0.8rem; color: rgba(248, 250, 252, 0.6);">
+                                                <i class="bi bi-calendar3 me-1"></i>
+                                                <%= new Date(post.createdAt).toLocaleDateString('en-US', { 
+                                                    month: 'short', 
+                                                    day: 'numeric',
+                                                    year: 'numeric'
+                                                }) %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Post Title -->
+                                    <h5 class="card-title" style="color: #f8fafc; font-weight: 700; line-height: 1.3; margin-bottom: 1rem;">
+                                        <a href="/posts/<%= post.slug %>" style="color: inherit; text-decoration: none; transition: color 0.3s ease;" 
+                                           onmouseover="this.style.background='linear-gradient(135deg, #667eea 0%, #764ba2 100%)'; this.style.webkitBackgroundClip='text'; this.style.webkitTextFillColor='transparent';"
+                                           onmouseout="this.style.background='none'; this.style.webkitTextFillColor='#f8fafc';">
+                                            <%= post.title %>
+                                        </a>
+                                    </h5>
+                                    
+                                    <!-- Post Excerpt -->
+                                    <p class="card-text flex-grow-1" style="color: rgba(248, 250, 252, 0.8); line-height: 1.6;">
+                                        <%= post.content.length > 120 ? post.content.substring(0, 120) + '...' : post.content %>
+                                    </p>
+                                    
+                                    <!-- Post Footer -->
+                                    <div class="d-flex align-items-center justify-content-between mt-auto">
+                                        <a href="/posts/<%= post.slug %>" class="btn btn-sm" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.6rem 1.2rem; border-radius: 10px; text-decoration: none; font-weight: 600;">
+                                            Read Story <i class="bi bi-arrow-right ms-1"></i>
+                                        </a>
+                                        
+                                        <small style="color: rgba(248, 250, 252, 0.6);">
+                                            <i class="bi bi-clock me-1"></i>
+                                            <%= Math.ceil(post.content.split(' ').length / 200) %> min read
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+                
+                <!-- Pagination -->
+                <% if (totalPages && totalPages > 1) { %>
+                    <nav class="mt-5">
+                        <ul class="pagination justify-content-center" style="gap: 0.5rem;">
+                            <% if (hasPrevPage) { %>
+                                <li class="page-item">
+                                    <a class="page-link" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #f8fafc; border-radius: 10px; padding: 0.75rem 1rem;" 
+                                       href="/posts?page=<%= prevPage %><%= search ? '&search=' + encodeURIComponent(search) : '' %>">
+                                        <i class="bi bi-chevron-left me-1"></i>Previous
+                                    </a>
+                                </li>
+                            <% } %>
+                            
+                            <% for (let i = Math.max(1, currentPage - 2); i <= Math.min(totalPages, currentPage + 2); i++) { %>
+                                <li class="page-item">
+                                    <a class="page-link" href="/posts?page=<%= i %><%= search ? '&search=' + encodeURIComponent(search) : '' %>"style="background: <%= i === currentPage ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : 'rgba(255, 255, 255, 0.05)' %>; border: 1px solid rgba(255, 255, 255, 0.1); color: #f8fafc; border-radius: 10px; padding: 0.75rem 1rem; margin: 0 0.25rem;"><%= i %>
+                                    </a>
+                                </li>
+                            <% } %>
+                            
+                            <% if (hasNextPage) { %>
+                                <li class="page-item">
+                                    <a class="page-link" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #f8fafc; border-radius: 10px; padding: 0.75rem 1rem;" 
+                                       href="/posts?page=<%= nextPage %><%= search ? '&search=' + encodeURIComponent(search) : '' %>">
+                                        Next<i class="bi bi-chevron-right ms-1"></i>
+                                    </a>
+                                </li>
+                            <% } %>
+                        </ul>
+                    </nav>
+                <% } %>
+            <% } %>
+        </div>
+    </main>
+    
+    <%- include('../partials/footer') %>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/main.js"></script>
+</body>
+</html>
